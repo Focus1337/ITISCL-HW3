@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: bookstore
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "root", "-d", "bookstore"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  bookstore:
+    image: jmix/jmix-bookstore
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MAIN_DATASOURCE_URL: jdbc:postgresql://postgres/bookstore
+      MAIN_DATASOURCE_USERNAME: root
+      MAIN_DATASOURCE_PASSWORD: root
+    ports:
+      - "8080:8080"
